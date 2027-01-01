@@ -52,3 +52,5 @@ git commit -m "Update pm5-base submodule"
 ```
 node --test
 ```
+
+GitHub Actions runs them on every pull request, and again before each deploy.
