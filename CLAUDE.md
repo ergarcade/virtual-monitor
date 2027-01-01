@@ -16,7 +16,7 @@ the display layer on top.
 
 ```
 index.html   page shell + fixed monitor-screen markup
-app.js       transport connect flow (adapted from pm5-base/example/app.js)
+app.js       fills the screen from each PM5 event
 slots.js     pure slot -> transport-key mapping, DOM-free
 style.css    monitor bezel/screen styling
 test/        node tests for slots.js
@@ -29,7 +29,7 @@ pm5-base/    submodule
 python3 -m http.server 8000
 ```
 
-Visit `http://localhost:8000/`, pick a transport, click Connect. Mock needs no
+Visit `http://localhost:8000/`, choose a source, click Connect. Mock needs no
 hardware and works in any browser; BLE/HID need Chrome or Edge and a real PM5.
 
 ```
@@ -66,17 +66,11 @@ Cal-Hr/Heart Rate cells.
   from an event's data, or `undefined` if the event carries none of that
   slot's keys. Pure, DOM-free, node-tested (`test/slots.test.mjs`), same
   `module.exports` shim pattern as `pm5-base/lib`.
-- **`app.js`** — the connect/lifecycle wiring (`TRANSPORTS` map, `connecting`/
-  `connected`/`disconnected` handlers) is carried over near-verbatim from
-  `pm5-base/example/app.js`. `TRANSPORTS.mock.build()` reads `#mock-file`'s
-  selected file (hidden/shown and enabled/disabled alongside `#mock-speed`
-  and `#transport`, Mock-only, locked while connected): no file falls back
-  to the shipped demo CSV via `loadSamples`, a `.json` file uses
-  `loadEvents` (`eventsSource.loadFromFile`, pm5-base), anything else uses
-  `loadSamples` (`csvSource.loadFromFile`) — so a workout recorded in
-  `ergarcade/recorder` (either export format) can be replayed here. The only
-  real difference from the example app is `cbMessage`: instead
-  of building cards, it walks `SLOTS`, calls `pickSlot` per slot, and writes
+- **`app.js`** — choosing a source, connecting and the header all come from
+  `createAppShell()` in `pm5-base/ui/app-shell.js` (see "The shared interface"
+  in `pm5-base/README.md`); change them there. A workout recorded in
+  `ergarcade/recorder` (either export format) can be replayed here. What is
+  left is `cbMessage`, which walks `SLOTS`, calls `pickSlot` per slot, and writes
   `pm5fields[key].printable(value, event.data.ergMachineType)` into that
   slot's `#slot-<name>` element. The second argument only matters to the
   pace slot (BikeErg's pace unit is /1000m, not /500m — see `pm5-base`'s
@@ -88,16 +82,11 @@ Cal-Hr/Heart Rate cells.
   includes its own unit suffix (`1:43/500m` or, on a bike, `4:10/1000m`),
   so `.primary-label` is just the static text "Pace", not a hardcoded unit.
   `workoutType`/`workoutState` are written directly (BLE-only fields, no HID
-  equivalent, so no slot mapping needed). The `.monitor.live` class (toggled
-  on connect/disconnect) dims the screen when idle, mimicking a powered-off
-  display.
+  equivalent, so no slot mapping needed). The screen is dim unless the shell's `.live`
+  class is on `<body>`, mimicking a powered-off display.
 - **`index.html`** loads `pm5-base/lib/*.js` via `<script>` tags (same load
-  order as `pm5-base/example/index.html`), then `pm5-base/ui/info-modal.js`,
-  `slots.js`, then `app.js`. The `#info-modal` dialog (content only — its
-  open/close wiring is `initInfoModal()`, called from `app.js`'s
-  `DOMContentLoaded`, see `pm5-base/README.md`'s "Shared header UI" section)
-  describes the app and how Mock works, opened via the "i" button next to
-  the title.
+  order as `pm5-base/example/index.html`), then `pm5-base/ui/*.js`, `slots.js`,
+  then `app.js`. The `#info-modal` dialog describes the app and how Mock works.
 
 ### Adding a new slot to the screen
 
